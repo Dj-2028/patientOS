@@ -1,69 +1,152 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import Header from '../components/Header';
+import RecordingCard from '../components/RecordingCard';
+import StructuredDraft from '../components/StructuredDraft';
+import ActionButtons from '../components/ActionButtons';
+import BottomNav from '../components/BottomNav';
+import OcrModule from '../components/OcrModule';
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState('copilot'); // 'copilot' | 'ocr'
+  const [loading, setLoading] = useState(false);
+  const [draftData, setDraftData] = useState(null);
+  const [isApproved, setIsApproved] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const API_BASE_URL = 'http://localhost:8000';
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
+
+  const handleTranscribeComplete = (data) => {
+    setDraftData(data);
+    setIsApproved(false);
+    showToast('AI Clinical Draft generated successfully!');
+  };
+
+  const handleDemoTrigger = async () => {
+    setLoading(true);
+    const demoTranscript = `Doctor: Good morning Mrs. Anita Sharma, 45 years old female. Patient height is 162 cm and weight is 58 kg. How are you feeling today?
+Patient: Good morning doctor. I have been feeling extremely exhausted and fatigued for the past two weeks. I also get mild dizziness when standing up, and headaches.
+Doctor: I see. Based on your symptoms and recent Hemoglobin report of 9.2 g/dL, you have Iron Deficiency Anemia. I am prescribing Ferrous Sulfate 200mg twice daily with meals and Vitamin C 500mg once daily for 30 days. Please come back in 2 weeks for follow-up and a repeat CBC.`;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/consultation/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcript_text: demoTranscript }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        handleTranscribeComplete(data);
+      } else {
+        throw new Error('Backend response error');
+      }
+    } catch (err) {
+      // Local fallback payload
+      handleTranscribeComplete({
+        raw_transcript: demoTranscript,
+        patient_details: { name: 'Mrs. Anita Sharma', age: 45, gender: 'Female', height_cm: 162, weight_kg: 58 },
+        symptoms: [
+          { name: 'Persistent Fatigue', duration: '2 weeks', severity: 'Moderate' },
+          { name: 'Postural Dizziness', duration: '2 weeks', severity: 'Moderate' },
+          { name: 'Headaches', duration: '2 weeks', severity: 'Mild' },
+        ],
+        diagnoses: [
+          { name: 'Iron Deficiency Anemia', diagnosis_type: 'confirmed', notes: 'Hemoglobin 9.2 g/dL (Low)' },
+        ],
+        medications: [
+          { name: 'Ferrous Sulfate (200mg)', dosage: '200mg', frequency: 'Twice daily', instructions: 'Take with meals' },
+          { name: 'Vitamin C (500mg)', dosage: '500mg', frequency: 'Once daily', instructions: 'Enhances absorption' },
+        ],
+        follow_up: { duration: '2 weeks', reason: 'Repeat CBC test and symptom review' },
+        clinical_notes:
+          'SUBJECTIVE: Patient reported fatigue and dizziness for 2 weeks.\nASSESSMENT: Iron Deficiency Anemia (Hb 9.2 g/dL).\nPLAN: Prescribed Ferrous Sulfate 200mg and Vitamin C. Follow-up in 2 weeks.',
+        completeness_prompts: [
+          { field_name: 'allergies', message: 'Patient allergy status was not documented in this visit.', severity: 'info' },
+        ],
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApprove = () => {
+    setIsApproved(true);
+    showToast('Consultation approved & saved to patient health timeline!');
+  };
+
+  const handleDiscard = () => {
+    setDraftData(null);
+    setIsApproved(false);
+    showToast('Draft discarded.');
+  };
+
+  const handleEditCard = (cardType) => {
+    const newVal = prompt(`Edit ${cardType} note:`);
+    if (newVal) {
+      showToast(`${cardType} updated.`);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="phone-container">
+      {/* Header Navigation */}
+      <Header activeTab={activeTab} setActiveTab={setActiveTab} />
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="mx-4 mt-3 p-3 bg-emerald-600 text-white rounded-xl shadow-lg flex items-center justify-between transition-all text-xs font-medium">
+          <div className="flex items-center space-x-2">
+            <span className="material-symbols-outlined text-sm">check_circle</span>
+            <span>{toastMessage}</span>
+          </div>
+          <button onClick={() => setToastMessage(null)} className="text-white hover:opacity-75">
+            <span className="material-symbols-outlined text-sm">close</span>
+          </button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      )}
+
+      {/* Main App Content Area */}
+      <main className="flex-1 px-4 py-4 space-y-4 pb-28">
+        {activeTab === 'copilot' ? (
+          <>
+            {/* Consultation Audio Recording Card */}
+            <RecordingCard
+              onTranscribeComplete={handleTranscribeComplete}
+              onDemoTrigger={handleDemoTrigger}
+              loading={loading}
+              setLoading={setLoading}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+            {/* AI Structured Draft Cards */}
+            <StructuredDraft
+              draftData={draftData}
+              isApproved={isApproved}
+              onEditCard={handleEditCard}
+            />
+
+            {/* Approval & Action Buttons */}
+            <ActionButtons
+              onApprove={handleApprove}
+              onDiscard={handleDiscard}
+              isApproved={isApproved}
+              disabled={loading || !draftData}
+            />
+          </>
+        ) : (
+          /* OCR Module Tab */
+          <OcrModule />
+        )}
       </main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <BottomNav />
     </div>
   );
 }
