@@ -6,3 +6,6 @@ paddleocr>=2.7.0
 pillow>=10.2.0
 opencv-python-headless>=4.9.0.80
 pydantic>=2.6.0
+groq>=0.4.0
+python-dotenv>=1.0.0
+
