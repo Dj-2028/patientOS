@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { API_BASE_URL } from '@/lib/api';
 
 export default function RecordingCard({ onTranscribeComplete, onDemoTrigger, loading, setLoading }) {
   const [isRecording, setIsRecording] = useState(false);
@@ -11,7 +12,7 @@ export default function RecordingCard({ onTranscribeComplete, onDemoTrigger, loa
   const audioChunksRef = useRef([]);
   const timerIntervalRef = useRef(null);
 
-  const API_BASE_URL = 'http://localhost:8000';
+
 
   useEffect(() => {
     return () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { API_BASE_URL } from '@/lib/api';
 
 export default function OcrModule() {
   const [file, setFile] = useState(null);
@@ -12,7 +13,7 @@ export default function OcrModule() {
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('text');
 
-  const API_BASE_URL = 'http://localhost:8000';
+
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];

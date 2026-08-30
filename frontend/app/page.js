@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { API_BASE_URL } from '@/lib/api';
 import Header from '../components/Header';
 import RecordingCard from '../components/RecordingCard';
 import StructuredDraft from '../components/StructuredDraft';
@@ -15,7 +16,6 @@ export default function Home() {
   const [isApproved, setIsApproved] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
-  const API_BASE_URL = 'http://localhost:8000';
 
   const showToast = (msg) => {
     setToastMessage(msg);
