@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatientOS — Report Upload &amp; OCR</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-anchor': '#191B23',
+        'on-ink-anchor': '#FFFFFF',
+        'success': '#147A4B',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F7EE',
+        'on-success-container': '#0E5A36',
+        'warning': '#9A6B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF6D8',
+        'on-warning-container': '#6E4B00',
+        'info-container': '#E8F1FF',
+        'on-info-container': '#003EA8',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ACBFFF',
+        'light-on-secondary-container': '#394C84',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BC4800',
+        'light-on-tertiary-container': '#FFEDE6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F6FA',
+        'light-on-background': '#191B23',
+        'light-surface': '#F5F6FA',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#5C5E68',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#191B23',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B4C5FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#A4B6F5',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#BC4800',
+        'dark-on-tertiary-container': '#FFEDE6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#0053DB',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+        'dock-clearance': '96px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-light-surface flex flex-col relative pb-dock-clearance" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <a href="../patient-record/PatientRecord.html" aria-label="Back to patient record" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Upload Report</h1>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Ananya Sharma · PT-1042</p>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center rounded-full bg-light-surface-container text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-sm shrink-0" data-design-text-token="label-sm">Doctor Upload</span>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-xl">
+
+      <!-- Patient-Scoped Document Dropzone -->
+      <section aria-label="Upload medical PDF or image" class="rounded-xl bg-light-surface-container-lowest p-gutter-xl shadow-sm border border-dashed border-light-outline-variant flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-info-container text-on-info-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud_upload</span>
+        </div>
+        <div>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Attach Lab PDF or Photo</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Stored in ImageKit &amp; bound to PT-1042</p>
+        </div>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-sm font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Choose File</span>
+        </button>
+      </section>
+
+      <!-- OCR & Normalization Result Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-dashed border-light-outline-variant">
+          <div>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">CBC_Panel_Oct24.pdf</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PaddleOCR · Auto-Saved</p>
+          </div>
+          <span class="inline-flex items-center rounded-full bg-success-container text-on-success-container px-gutter-sm py-gutter-xs font-label text-label-sm shrink-0" data-design-text-token="label-sm">Normalized</span>
+        </header>
+
+        <!-- Extracted & Editable Metric Rows -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md rounded-lg bg-light-surface-container-low p-gutter-md">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Hemoglobin</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">OCR: HGB → Hemoglobin</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-title text-title-md text-on-warning-container tabular-nums" data-design-text-token="title-md">11.4 g/dL</span>
+              <button type="button" aria-label="Edit Hemoglobin value" class="text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md rounded-lg bg-light-surface-container-low p-gutter-md">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">RBC Count</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">OCR: Red Blood Cells</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">4.1 M/µL</span>
+              <button type="button" aria-label="Edit RBC Count value" class="text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md rounded-lg bg-light-surface-container-low p-gutter-md">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Platelets</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">OCR: PLT → Platelets</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">245 K/µL</span>
+              <button type="button" aria-label="Edit Platelets value" class="text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Split Floating Bottom Navigation Dock -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 w-full max-w-md px-page-margin z-30 flex items-center justify-center gap-gutter-md pointer-events-none">
+      <div class="pointer-events-auto flex items-center gap-gutter-sm rounded-full bg-ink-anchor p-gutter-sm shadow-lg">
+        <a href="../patient-os-home/PatientOSHome.html" aria-label="Home" class="w-11 h-11 rounded-full text-dark-on-surface-variant hover:text-on-ink-anchor flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        </a>
+        <a href="../patient-record/PatientRecord.html" aria-label="Patient record" class="w-11 h-11 rounded-full text-dark-on-surface-variant hover:text-on-ink-anchor flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+        </a>
+        <a href="../consultation-record/ConsultationRecord.html" aria-label="AI Consultation" class="w-11 h-11 rounded-full text-dark-on-surface-variant hover:text-on-ink-anchor flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+        </a>
+        <a href="../patient-analytics/PatientAnalytics.html" aria-label="Health analytics" class="w-11 h-11 rounded-full text-dark-on-surface-variant hover:text-on-ink-anchor flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+        </a>
+        <a href="../preferences/Preferences.html" aria-label="Preferences" class="w-11 h-11 rounded-full text-dark-on-surface-variant hover:text-on-ink-anchor flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+        </a>
+      </div>
+
+      <button data-component-id="button-icon-fab" data-component-type="button" data-component-variant="icon" type="button" aria-label="Upload another report" class="pointer-events-auto w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary shadow-lg flex items-center justify-center transition-transform duration-state-change ease-state-change hover:scale-105">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+      </button>
+    </nav>
+
+  </div>
+
+
+
+</body></html>
